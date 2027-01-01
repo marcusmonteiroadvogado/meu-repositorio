@@ -17,11 +17,10 @@ set PY="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
 if not errorlevel 1 goto criar
 
 echo Nao ha um Python completo neste computador.
-where winget >nul 2>nul
-if errorlevel 1 goto sempython
 choice /c SN /m "Instalar o Python agora (precisa de internet)"
 if errorlevel 2 goto sempython
-winget install -e --id Python.Python.3.13 --scope user --accept-package-agreements --accept-source-agreements
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0instalar_python.ps1"
+if errorlevel 1 goto sempython
 set PY="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
 %PY% -c "%TESTE%" >nul 2>nul
 if errorlevel 1 goto sempython
