@@ -19,6 +19,8 @@ if not errorlevel 1 goto criar
 echo Nao ha um Python completo neste computador.
 choice /c SN /m "Instalar o Python agora (precisa de internet)"
 if errorlevel 2 goto sempython
+rem Limpa a lista de modulos herdada do PowerShell 7, que quebra o PowerShell do Windows.
+set "PSModulePath="
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0instalar_python.ps1"
 if errorlevel 1 goto sempython
 set PY="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
