@@ -1,0 +1,16 @@
+{# importar sempre "with context": usa loja e R #}
+{% macro campo(nome, rotulo, v='', tipo='text', extra='') %}<label>{{ rotulo }}<input type="{{ tipo }}" name="{{ nome }}" value="{{ v if v is not none else '' }}" {{ extra|safe }}></label>{% endmacro %}
+{% macro sel(nome, rotulo, ops, v='', vazio=none) %}<label>{{ rotulo }}<select name="{{ nome }}">{% if vazio is not none %}<option value="">{{ vazio }}</option>{% endif %}
+{% for k in ops %}<option value="{{ k }}" {% if k == v %}selected{% endif %}>{{ ops[k] if ops is mapping else k }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro cliente(cat, v, vazio) %}<label>Cliente<select name="cliente_id"><option value="">{{ vazio }}</option>
+{% for c in cat.clientes %}<option value="{{ c.id }}" {% if c.id|string == v|string %}selected{% endif %}>{{ c.nome }}{% if c.fantasia %} ({{ c.fantasia }}){% endif %} - {{ 'Lojista' if c.categoria == R.LOJISTA else 'Consumidor' }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro status(s) %}<span class="tag {{ {'Pronto':'ok','Entregue':'ok','Aguardando Peça':'aviso','Recusado/Devolvido':'erro'}.get(s,'c') }}">{{ s }}</span>{% endmacro %}
+{% macro classe(o) %}{{ R.TIPOS[o.tipo_macro] }}/{{ o.subtipo }}{% endmacro %}
+{% macro classificacao(o) %}{{ sel('tipo_macro','Tipo',{'HARDWARE':'HW - Hardware','SOFTWARE':'SW - Software','HIBRIDO':'HB - Híbrido'},o.tipo_macro) }}
+{{ sel('subtipo','Subtipo',R.SUBTIPOS,o.subtipo) }}{{ sel('plataforma','Plataforma',R.PLATAFORMAS,o.plataforma) }}{{ sel('tecnico','Técnico responsável',R.TECNICOS,o.tecnico) }}{% endmacro %}
+{% macro cabecalho(titulo, numero, quando) %}<div class="cab"><div><h1>{{ loja.loja_nome }}</h1><div>{{ loja.loja_subtitulo }}</div>
+<div>{{ [loja.loja_documento, loja.loja_endereco, loja.loja_cidade, loja.loja_telefone]|select|join(' | ') }}</div></div>
+<div class="d"><div>{{ titulo }}</div><div class="nos">{{ numero }}</div><div>{{ quando }}</div></div></div>{% endmacro %}
+{% macro tabela(itens, t, o, imp=false) %}<table><thead><tr><th>Item</th><th class="n">Qtd.</th><th class="n">Unitário</th><th class="n">Valor</th></tr></thead>
+{% for i in itens %}<tr><td>{{ i.descricao }}</td><td class="n">{{ i.quantidade }}</td><td class="n">{{ i.preco|reais }}</td><td class="n">{% if i.cortesia %}<span class="risco">{{ (i.preco*i.quantidade)|reais }}</span> <b>CORTESIA</b>{% else %}{{ (i.preco*i.quantidade)|reais }}{% endif %}</td></tr>{% else %}<tr><td colspan="4">Nenhum item lançado.</td></tr>{% endfor %}</table>
+<p class="total">{% if t.cortesia or t.desconto %}Itens {{ t.bruto|reais }}{% if t.cortesia %} − cortesias {{ t.cortesia|reais }}{% endif %}{% if t.desconto %} − desconto {{ t.desconto|reais }}{% if o.desconto_motivo %} ({{ o.desconto_motivo }}){% endif %}{% endif %} = {% endif %}<b>TOTAL {{ t.total|reais }}</b></p>{% endmacro %}

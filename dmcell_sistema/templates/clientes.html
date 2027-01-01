@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Clientes{% endblock %}{% block corpo %}
+<div class="topo"><h1>Clientes</h1><a class="bt" href="{{ url_for('cliente_form') }}">Novo cliente</a></div>
+<form class="acoes card"><label style="flex:1">Buscar por nome, loja, CPF/CNPJ ou WhatsApp<input name="q" value="{{ q }}"></label><button class="sec">Buscar</button></form>
+<div class="card rolar"><table><tr><th>Nome</th><th>CPF/CNPJ</th><th>Categoria</th><th>WhatsApp</th><th>Pagamento</th></tr>
+{% for c in lista %}<tr><td><a href="{{ url_for('cliente_form', cid=c.id) }}">{{ c.nome }}</a><div class="fraco">{{ c.fantasia }}</div></td><td>{{ c.documento|doc }}</td><td><span class="tag {{ 'c' if c.categoria == R.LOJISTA }}">{{ c.categoria }}</span></td><td>{{ c.whatsapp }}</td><td>{{ c.condicao_pagamento }}</td></tr>{% else %}<tr><td>Nenhum cliente encontrado.</td></tr>{% endfor %}</table></div>
+{% endblock %}

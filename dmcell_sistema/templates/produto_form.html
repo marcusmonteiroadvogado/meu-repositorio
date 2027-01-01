@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Item de estoque{% endblock %}{% block corpo %}
+{% macro val(k) %}{% if p[k] is number %}{{ (p[k]|reais)[3:] }}{% else %}{{ p[k] or '' }}{% endif %}{% endmacro %}
+<h1>{{ atual.nome if pid else 'Novo item' }}</h1>
+<form method="post" class="card"><div class="grade">{{ m.campo('sku','Código / SKU',p.sku,'text','required') }}{{ m.campo('nome','Nome',p.nome,'text','required') }}{{ m.sel('categoria','Categoria',R.CAT_ESTOQUE,p.categoria) }}
+{{ m.campo('custo','Custo unitário (R$)',val('custo'),'text','inputmode="decimal"') }}{{ m.campo('preco_consumidor','Preço consumidor (R$)',val('preco_consumidor'),'text','inputmode="decimal"') }}{{ m.campo('preco_lojista','Preço lojista (R$)',val('preco_lojista'),'text','inputmode="decimal"') }}
+{{ m.campo('minimo','Estoque mínimo',p.minimo or 0,'number','min="0"') }}{% if not pid %}{{ m.campo('saldo','Saldo inicial',p.saldo or 0,'number','min="0"') }}{% else %}<label style="align-self:end;padding-bottom:10px"><input type="checkbox" name="ativo" value="1" {{ 'checked' if p.ativo }}>Item ativo</label>{% endif %}</div><br><button>Salvar</button></form>
+{% if pid %}<div class="card"><h2>Movimentar (saldo atual: {{ atual.saldo }})</h2><form method="post" action="{{ url_for('produto_movimento', pid=pid) }}" class="acoes">
+{{ m.sel('tipo','Tipo',{'ENTRADA':'Entrada / compra','PERDA':'Perda / peça inutilizada','AJUSTE':'Ajuste de inventário (+ ou -)'}) }}{{ m.campo('quantidade','Quantidade','','number','required') }}{{ m.campo('referencia','Motivo / nota') }}<button>Registrar</button></form></div>
+<div class="card rolar"><h2>Histórico</h2><table><tr><th>Data</th><th>Tipo</th><th class="n">Qtd.</th><th class="n">Saldo</th><th>Referência</th></tr>{% for x in movs %}<tr><td>{{ x.criado_em|datahora }}</td><td>{{ x.tipo }}</td><td class="n">{{ '%+d'|format(x.quantidade) }}</td><td class="n">{{ x.saldo_apos }}</td><td>{{ x.referencia }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

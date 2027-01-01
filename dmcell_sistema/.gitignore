@@ -1,0 +1,12 @@
+# Dados de clientes: NUNCA versionar
+dados/
+uploads/
+backups/
+antigos/
+config.ini
+backup_erros.log
+*.db
+*.db-journal
+*.zip
+.venv/
+__pycache__/

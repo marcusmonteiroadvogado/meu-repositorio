@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Orçamentos{% endblock %}{% block corpo %}
+<div class="topo"><h1>Orçamentos</h1><a class="bt" href="{{ url_for('orcamento_form') }}">Orçamento rápido</a></div>
+<div class="card rolar"><table><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Aparelho</th><th>Tipo</th><th class="n">Total</th><th>Situação</th></tr>{% for o in lista %}<tr><td><a href="{{ url_for('orcamento', oid=o.id) }}">{{ o.id }}</a></td><td>{{ o.criado_em|data }}</td><td>{{ o.cliente or o.contato }}</td><td>{{ o.marca }} {{ o.modelo }}</td><td>{{ m.classe(o) }}</td><td class="n">{{ tot[o.id]|reais }}</td><td>{% if o.os_id %}<a href="{{ url_for('os_ver', oid=o.os_id) }}">{{ o.numero_os }}</a>{% else %}<span class="tag aviso">Em aberto</span>{% endif %}</td></tr>{% else %}<tr><td>Nenhum orçamento ainda.</td></tr>{% endfor %}</table></div>
+{% endblock %}

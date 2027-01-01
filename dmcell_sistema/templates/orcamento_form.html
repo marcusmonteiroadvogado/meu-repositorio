@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Orçamento{% endblock %}{% block corpo %}
+<h1>{{ 'Editar orçamento nº %s'|format(oid) if oid else 'Orçamento rápido' }}</h1>
+<form method="post"><input type="hidden" name="itens"><div class="card"><div class="grade">{{ m.cliente(cat,o.cliente_id,'Sem cadastro') }}{{ m.campo('contato','Nome / telefone (se sem cadastro)',o.contato) }}{{ m.classificacao(o) }}{{ m.campo('marca','Marca',o.marca) }}{{ m.campo('modelo','Modelo',o.modelo) }}
+<label class="cheia">Relato do cliente<textarea name="relato">{{ o.relato }}</textarea></label></div></div>
+<div class="card"><h2>Peças, serviços e cortesias</h2><div id="itens"></div></div>
+<div class="card"><h2>Desconto e condições</h2><div class="grade">{{ m.campo('desconto_pct','Desconto (%)',o.desconto_pct or 0,'text','inputmode="decimal"') }}{{ m.campo('desconto_valor','Desconto adicional (R$)',o.desconto_valor or '','text','inputmode="decimal"') }}{{ m.campo('desconto_motivo','Motivo do desconto',o.desconto_motivo) }}
+{{ m.campo('validade_dias','Validade (dias)',o.validade_dias,'number','min="1"') }}{{ m.campo('condicoes','Condições de pagamento',o.condicoes) }}{{ m.campo('previsao_inicio','Previsão de início',o.previsao_inicio,'date') }}{{ m.campo('previsao_termino','Previsão de término',o.previsao_termino,'date') }}</div>
+<p class="fraco">O art. 40 do CDC pede que o orçamento traga mão de obra, peças, condições de pagamento e datas de início e término.</p></div><button>Salvar orçamento</button></form>
+<script>editorItens(document.getElementById("itens"), {{ cat|tojson }}, {{ itens|tojson }});</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}{{ o.numero_os }}{% endblock %}{% block corpo %}
+<div class="acoes naoimp" style="margin-bottom:14px"><button onclick="print()">Imprimir</button><a class="bt sec" href="{{ url_for('os_ver', oid=o.id) }}">Voltar à OS</a><span class="fraco">Imprima 2 vias: uma do cliente e outra da loja, assinada e anexada à OS.</span></div>
+{% if not so_termo %}<div class="folha">{{ m.cabecalho('ORDEM DE SERVIÇO',o.numero_os,o.criado_em|datahora) }}
+<h2>Cliente</h2><p><b>{{ cli.nome }}</b>{% if cli.fantasia %} ({{ cli.fantasia }}){% endif %} - {{ 'CPF' if cli.tipo_pessoa == 'PF' else 'CNPJ' }}: {{ cli.documento|doc or 'não informado' }}{% if cli.rg %} - RG: {{ cli.rg }}{% endif %}</p><p>WhatsApp: {{ cli.whatsapp }}{% if cli.telefone2 %} / {{ cli.telefone2 }}{% endif %}{% if cli.endereco %} - {{ cli.endereco }}{% endif %}</p>
+<h2>Aparelho</h2><p><b>{{ o.marca }} {{ o.modelo }}</b> {{ o.cor }} - IMEI 1: {{ o.imei1 or 'não informado' }}{% if o.imei2 %} - IMEI 2/série: {{ o.imei2 }}{% endif %} - Senha: {{ 'informada' if o.senha else 'não informada' }}</p><p>{{ R.TIPO_NOME[o.tipo_macro] }} / {{ R.SUBTIPOS[o.subtipo] }} / {{ o.plataforma }} - Status: {{ o.status }} - Técnico: {{ o.tecnico }}</p><p>Acessórios recebidos: {{ ac|join(', ') or 'nenhum' }}</p><p>Avarias: {{ av|join(', ') or 'nenhuma assinalada' }}{% if o.avarias_obs %} - {{ o.avarias_obs }}{% endif %}</p>
+<h2>Checklist de entrada</h2><div class="chk">{% for n in R.CHECKLIST %}<div><span>{{ n }}</span><b>{{ chk.get(n,'Não Testado') }}</b></div>{% endfor %}</div>
+<h2>Relato do cliente</h2><p class="ir">{{ o.relato or '-' }}</p><h2>Laudo técnico inicial</h2><p class="ir">{{ o.laudo or '-' }}</p>
+<h2>Peças e serviços</h2>{{ m.tabela(itens,t,o) }}{% if o.pago_em %}<p>Pago em {{ o.pago_em|data }} ({{ o.forma_pagamento }}).</p>{% endif %}
+<div class="ass"><div>{{ cli.nome }}<br>Cliente</div><div>{{ o.tecnico }}<br>Técnico responsável</div></div></div>{% endif %}
+{% if termo %}<div class="folha termo">{{ m.cabecalho('TERMO',o.numero_os,termo.data_hora_emissao|datahora) }}
+{% for l in termo.texto_snapshot.split('\n') %}{% if l.startswith('## ') %}<h2>{{ l[3:] }}</h2>{% else %}<p>{{ l }}</p>{% endif %}{% endfor %}
+<p style="margin-top:10px">{{ loja.loja_cidade }}, ____/____/________</p><div class="ass"><div>{{ cli.nome }}<br>Cliente - RG: {{ cli.rg or '________________' }}</div><div>{{ termo.tecnico_responsavel }}<br>Técnico responsável</div></div></div>{% endif %}
+{% if request.args.get('auto') == '1' %}<script>addEventListener("load",()=>{history.replaceState(null,"",location.href.replace("auto=1","auto=0"));print();});</script>{% endif %}
+{% endblock %}

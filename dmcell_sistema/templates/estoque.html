@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Estoque{% endblock %}{% block corpo %}
+<div class="topo"><h1>Estoque</h1><a class="bt" href="{{ url_for('produto_form') }}">Novo item</a></div>
+<form class="acoes card"><label style="flex:1">Buscar por nome, código ou categoria<input name="q" value="{{ q }}"></label><label style="padding-bottom:10px"><input type="checkbox" name="baixo" value="1" {{ 'checked' if baixo }}>Só estoque baixo</label><button class="sec">Buscar</button></form>
+<div class="card rolar"><table><tr><th>Código</th><th>Item</th><th>Categoria</th><th class="n">Custo</th><th class="n">Consumidor</th><th class="n">Lojista</th><th class="n">Saldo</th></tr>
+{% for p in lista %}<tr><td>{{ p.sku }}</td><td><a href="{{ url_for('produto_form', pid=p.id) }}">{{ p.nome }}</a></td><td>{{ p.categoria }}</td><td class="n">{{ p.custo|reais }}</td><td class="n">{{ p.preco_consumidor|reais }}</td><td class="n">{{ p.preco_lojista|reais }}</td><td class="n">{% if p.saldo <= p.minimo %}<span class="tag {{ 'aviso' if p.saldo else 'erro' }}">{{ p.saldo }} (mín. {{ p.minimo }})</span>{% else %}{{ p.saldo }}{% endif %}</td></tr>{% else %}<tr><td>Nenhum item encontrado.</td></tr>{% endfor %}</table></div>
+{% endblock %}

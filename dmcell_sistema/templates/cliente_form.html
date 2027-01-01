@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Cliente{% endblock %}{% block corpo %}
+<div class="topo"><h1>{{ c.nome if cid else 'Novo cliente' }}</h1>{% if cid %}<div class="acoes"><a class="bt sec" href="{{ url_for('orcamento_form', cliente=cid) }}">Orçamento</a><a class="bt sec" href="{{ url_for('os_form', cliente=cid) }}">Nova OS</a></div>{% endif %}</div>
+<form method="post" class="card"><div class="grade">
+{{ m.sel('tipo_pessoa','Tipo de pessoa',{'PF':'PF (CPF)','PJ':'PJ (CNPJ)'},c.tipo_pessoa) }}{{ m.sel('categoria','Categoria',R.CATEGORIAS,c.categoria) }}
+{{ m.campo('nome','Nome completo / razão social',c.nome,'text','required') }}{{ m.campo('fantasia','Nome fantasia / loja (opcional)',c.fantasia) }}
+{{ m.campo('documento','CPF / CNPJ',c.documento|doc) }}{{ m.campo('rg','RG / órgão expedidor',c.rg) }}{{ m.campo('whatsapp','WhatsApp com DDD',c.whatsapp,'tel') }}{{ m.campo('telefone2','Telefone secundário',c.telefone2,'tel') }}
+{{ m.sel('condicao_pagamento','Condição de pagamento',R.CONDICOES,c.condicao_pagamento) }}{{ m.campo('desconto_padrao','Desconto padrão (%)',c.desconto_padrao or 0,'text','inputmode="decimal"') }}
+<div class="cheia">{{ m.campo('endereco','Endereço',c.endereco) }}</div><label class="cheia">Observações<textarea name="observacoes">{{ c.observacoes }}</textarea></label></div>
+<p class="fraco">Para consumidor final em serviço de software, FRP ou MDM, o CPF e o RG são obrigatórios para emitir o termo.</p><button>Salvar</button></form>
+{% if ordens %}<div class="card rolar"><h2>Ordens de serviço</h2><table>{% for o in ordens %}<tr><td><a href="{{ url_for('os_ver', oid=o.id) }}">{{ o.numero_os }}</a></td><td>{{ o.marca }} {{ o.modelo }}</td><td>{{ m.classe(o) }}</td><td>{{ m.status(o.status) }}</td><td>{{ o.criado_em|data }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

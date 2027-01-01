@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Entrar{% endblock %}{% block corpo %}
+<div class="card login"><h1>D&amp;M Cell Tech Lab</h1>
+{% if primeira and not local %}<p>Primeiro acesso: crie a senha no próprio notebook da loja, em <b>http://127.0.0.1:5000</b>.</p>
+{% else %}<form method="post">{% if primeira %}<p class="fraco">Primeiro acesso. Crie a senha da loja (mínimo de 6 caracteres). Ela protege CPF, RG e senhas de aparelhos de quem estiver no mesmo Wi-Fi.</p>{% endif %}
+<input type="hidden" name="proximo" value="{{ proximo }}">
+{{ m.campo('senha','Senha','','password','required autofocus') }}{% if primeira %}<br>{{ m.campo('senha2','Repita a senha','','password','required') }}{% endif %}<br><button>{{ 'Criar senha' if primeira else 'Entrar' }}</button></form>{% endif %}</div>
+{% endblock %}

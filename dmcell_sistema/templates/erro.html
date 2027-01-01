@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Erro {{ codigo }}{% endblock %}{% block corpo %}
+<div class="card login"><h1>Erro {{ codigo }}</h1><p>{{ msg }}</p><a class="bt" href="{{ url_for('inicio') }}">Voltar ao início</a></div>
+{% endblock %}

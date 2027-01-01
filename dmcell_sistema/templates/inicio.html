@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Início{% endblock %}{% block corpo %}
+<div class="topo"><h1>Início</h1><div class="acoes"><a class="bt" href="{{ url_for('orcamento_form') }}">Orçamento rápido</a><a class="bt" href="{{ url_for('os_form') }}">Nova OS</a><a class="bt sec" href="{{ url_for('pdv') }}">Vender</a></div></div>
+<div class="grade" style="margin-bottom:16px">{% for s in R.STATUS %}<a class="tile" href="{{ url_for('os_lista', status=s) }}"><div class="num">{{ contagem.get(s,0) }}</div><div class="fraco">{{ s }}</div></a>{% endfor %}</div>
+<div class="duas"><div class="card"><h2>OS em andamento</h2><div class="rolar"><table>{% for o in recentes %}<tr><td><a href="{{ url_for('os_ver', oid=o.id) }}">{{ o.numero_os }}</a></td><td>{{ o.cliente }}<div class="fraco">{{ o.marca }} {{ o.modelo }}</div></td><td>{{ m.status(o.status) }}</td></tr>{% else %}<tr><td>Nenhuma OS em andamento.</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Estoque baixo</h2><div class="rolar"><table>{% for p in baixos %}<tr><td><a href="{{ url_for('produto_form', pid=p.id) }}">{{ p.nome }}</a></td><td class="n"><span class="tag {{ 'aviso' if p.saldo else 'erro' }}">{{ p.saldo }} de mín. {{ p.minimo }}</span></td></tr>{% else %}<tr><td>Nenhum item abaixo do mínimo.</td></tr>{% endfor %}</table></div></div></div>
+{% endblock %}

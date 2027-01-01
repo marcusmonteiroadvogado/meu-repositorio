@@ -1,0 +1,38 @@
+@echo off
+rem Cria o ambiente virtual e instala as dependencias. So trabalha na primeira vez.
+cd /d "%~dp0"
+".venv\Scripts\python.exe" -c "import flask, waitress" >nul 2>nul
+if not errorlevel 1 exit /b 0
+
+set "PY=py -3"
+%PY% -c "import sys; sys.exit(sys.version_info < (3, 9))" >nul 2>nul
+if not errorlevel 1 goto criar
+set "PY=python"
+%PY% -c "import sys; sys.exit(sys.version_info < (3, 9))" >nul 2>nul
+if not errorlevel 1 goto criar
+
+echo O Python nao foi encontrado neste computador.
+where winget >nul 2>nul
+if errorlevel 1 goto sempython
+choice /c SN /m "Instalar o Python agora (precisa de internet)"
+if errorlevel 2 goto sempython
+winget install -e --id Python.Python.3.13 --scope user --accept-package-agreements --accept-source-agreements
+set PY="%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+%PY% -c "import sys" >nul 2>nul
+if errorlevel 1 goto sempython
+
+:criar
+echo Preparando o sistema. So na primeira vez, precisa de internet...
+%PY% -m venv --clear .venv
+if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt
+if errorlevel 1 goto seminternet
+exit /b 0
+
+:sempython
+echo Instale o Python em https://www.python.org/downloads/ marcando "Add python.exe to PATH".
+echo Depois abra este arquivo de novo.
+exit /b 1
+:seminternet
+echo Falha ao baixar as dependencias. Confira a internet e abra de novo.
+exit /b 1

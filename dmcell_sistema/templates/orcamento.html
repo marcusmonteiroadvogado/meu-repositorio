@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Orçamento {{ o.id }}{% endblock %}{% block corpo %}
+<div class="acoes naoimp" style="margin-bottom:14px">{% if os %}<a class="bt" href="{{ url_for('os_ver', oid=os.id) }}">Abrir {{ os.numero_os }}</a>{% else %}<form method="post" action="{{ url_for('orcamento_converter', oid=o.id) }}"><button>Aprovado: converter em OS</button></form><a class="bt sec" href="{{ url_for('orcamento_form', oid=o.id) }}">Editar</a>{% endif %}<button class="sec" onclick="print()">Imprimir</button></div>
+<div class="folha">{{ m.cabecalho('ORÇAMENTO','Nº %s'|format(o.id),o.criado_em|datahora) }}
+<h2>Cliente e aparelho</h2><p><b>{{ cli.nome if cli else o.contato }}</b>{% if cli %} {{ cli.documento|doc }} {{ cli.whatsapp }}{% endif %}</p><p>{{ o.marca }} {{ o.modelo }} - {{ R.TIPO_NOME[o.tipo_macro] }} / {{ R.SUBTIPOS[o.subtipo] }} / {{ o.plataforma }} - Técnico: {{ o.tecnico }}</p>{% if o.relato %}<p class="ir">Relato: {{ o.relato }}</p>{% endif %}
+<h2>Peças e serviços</h2>{{ m.tabela(itens,t,o) }}
+<h2>Condições</h2><p>Válido até {{ validade|data }}. Pagamento: {{ o.condicoes or (cli.condicao_pagamento if cli else '') or 'a combinar' }}. Início previsto: {{ o.previsao_inicio|data or 'a combinar' }}. Término previsto: {{ o.previsao_termino|data or 'a combinar' }}.</p><p>Garantia de {{ loja.garantia_dias }} dias sobre peça e serviço, contados da entrega. O serviço só começa após aprovação.</p>
+<div class="ass"><div>{{ cli.nome if cli else o.contato }}<br>Aprovo o orçamento</div><div>{{ o.tecnico }}<br>{{ loja.loja_nome }}</div></div></div>
+{% endblock %}

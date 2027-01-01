@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "macros.html" as m with context %}
+{% block titulo %}Ordens de serviço{% endblock %}{% block corpo %}
+<div class="topo"><h1>Ordens de serviço</h1><a class="bt" href="{{ url_for('os_form') }}">Nova OS</a></div>
+<form class="acoes card"><label style="flex:1">Nº, cliente, IMEI ou modelo<input name="q" value="{{ q }}"></label>{{ m.sel('status','Status',R.STATUS,st,'Todos') }}<button class="sec">Filtrar</button></form>
+<div class="card rolar"><table><tr><th>OS</th><th>Entrada</th><th>Cliente</th><th>Aparelho</th><th>Tipo</th><th>Técnico</th><th>Status</th></tr>{% for o in lista %}<tr><td><a href="{{ url_for('os_ver', oid=o.id) }}">{{ o.numero_os }}</a></td><td>{{ o.criado_em|data }}</td><td>{{ o.cliente }}<div class="fraco">{{ o.categoria }}</div></td><td>{{ o.marca }} {{ o.modelo }}</td><td>{{ m.classe(o) }}</td><td>{{ o.tecnico }}</td><td>{{ m.status(o.status) }}</td></tr>{% else %}<tr><td>Nenhuma OS encontrada.</td></tr>{% endfor %}</table></div>
+{% endblock %}

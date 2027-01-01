@@ -1,0 +1,47 @@
+name: D&M Cell - teste no Windows
+on:
+  push:
+    paths: ["dmcell_sistema/**", ".github/workflows/dmcell-windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar para pasta com espaço, acento e &
+        run: |
+          Copy-Item dmcell_sistema "C:\Loja D&M Técnica" -Recurse
+      - name: Abrir pelo iniciar_loja.bat (instala tudo na primeira vez)
+        run: |
+          Start-Process -FilePath "C:\Loja D&M Técnica\iniciar_loja.bat" -WindowStyle Minimized
+          foreach ($i in 1..90) {
+            try { $r = Invoke-RestMethod http://127.0.0.1:5000/saude -TimeoutSec 2; break } catch { Start-Sleep 2 }
+          }
+          if ($r.sistema -ne 'dmcell') { throw "O servidor não subiu" }
+          $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' })[0].IPAddress
+          "Pelo IP da rede ($ip): " + (Invoke-RestMethod "http://${ip}:5000/saude").sistema
+          if (-not (Test-Path "C:\Loja D&M Técnica\dados\dmcell.db")) { throw "Banco não criado" }
+      - name: Segundo clique só reabre o navegador
+        run: |
+          & "C:\Loja D&M Técnica\iniciar_loja.bat"
+          if ($LASTEXITCODE) { throw "Segundo início falhou" }
+      - name: Testes automatizados
+        working-directory: 'C:\Loja D&M Técnica'
+        run: .venv\Scripts\python.exe -m unittest discover testes
+      - name: Backup agendado no Windows
+        working-directory: 'C:\Loja D&M Técnica'
+        run: |
+          .venv\Scripts\python.exe backup.py --destino "C:\Meu Drive\Cópias" --agendar 20:30
+          if ($LASTEXITCODE) { throw "Backup falhou" }
+          Start-Sleep 2
+          Start-ScheduledTask -TaskName 'DMCell Backup'
+          foreach ($i in 1..30) { Start-Sleep 1; $n = (Get-ChildItem "C:\Meu Drive\Cópias\*.zip").Count; if ($n -ge 2) { break } }
+          Get-ChildItem "C:\Meu Drive\Cópias"
+          if ($n -lt 2) { Get-ScheduledTaskInfo 'DMCell Backup'; throw "A tarefa agendada não gerou backup" }
+          .venv\Scripts\python.exe backup.py --cancelar-agendamento
