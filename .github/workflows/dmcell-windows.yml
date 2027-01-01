@@ -45,3 +45,21 @@ jobs:
           Get-ChildItem "C:\Meu Drive\Cópias"
           if ($n -lt 2) { Get-ScheduledTaskInfo 'DMCell Backup'; throw "A tarefa agendada não gerou backup" }
           .venv\Scripts\python.exe backup.py --cancelar-agendamento
+  python-incompleto:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Só há um Python sem venv - deve instalar um completo pelo winget
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.python.org/ftp/python/3.13.1/python-3.13.1-embed-amd64.zip -OutFile e.zip
+          Expand-Archive e.zip C:\pyincompleto
+          Get-ChildItem C:\Windows\py.exe -ErrorAction SilentlyContinue | Rename-Item -NewName py_oculto.exe
+          $env:PATH = "C:\pyincompleto;" + (($env:PATH -split ';' | Where-Object { $_ -notmatch 'python' }) -join ';')
+          python -c "import venv"
+          if (-not $LASTEXITCODE) { throw "Cenário inválido: este Python tem venv" }
+          cmd /c "echo S| dmcell_sistema\preparar.bat"
+          if ($LASTEXITCODE) { throw "preparar.bat falhou" }
+          dmcell_sistema\.venv\Scripts\python.exe -c "import flask, waitress, sys; print('OK', sys.version)"
+          if ($LASTEXITCODE) { throw "Dependências ausentes" }
